@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Terms Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Additional styles for management UI */
+        .management-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .terms-table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .terms-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .terms-table th,
+        .terms-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .terms-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .terms-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .variation-badge {
+            display: inline-block;
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 12px;
+        }
+        
+        .variation-badge .remove-variation {
+            margin-left: 5px;
+            color: #dc3545;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .config-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .config-info strong {
+            color: #0066cc;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="management-container">
+        <div class="page-header">
+            <div>
+                <h1>Medical Terms Management</h1>
+                <p style="color: #6c757d;">Manage your medical terminology database for accurate transcriptions</p>
+            </div>
+            <div>
+                <button class="btn-secondary" onclick="window.location.href='/'">
+                    ← Back to Transcription
+                </button>
+                <button class="btn-primary" onclick="openAddTermModal()">
+                    + Add New Term
+                </button>
+            </div>
+        </div>
+        
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+        
+        <!-- Configuration Info -->
+        <div id="configInfo" class="config-info" style="display: none;">
+            <strong>Configuration:</strong>
+            <span id="configDetails"></span>
+        </div>
+        
+        <!-- Terms Table -->
+        <div class="terms-table-container">
+            <div id="loadingState" class="loading">
+                <p>Loading medical terms...</p>
+            </div>
+            
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3>No Medical Terms Found</h3>
+                <p>Start by adding your first medical term</p>
+                <button class="btn-primary" onclick="openAddTermModal()">Add Term</button>
+            </div>
+            
+            <table id="termsTable" class="terms-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Canonical Term</th>
+                        <th>Category</th>
+                        <th>Variations</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="termsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Term Modal -->
+    <div id="termModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Medical Term</h2>
+                <span class="close-modal" onclick="closeTermModal()">&times;</span>
+            </div>
+            <form id="termForm" onsubmit="saveTerm(event)">
+                <input type="hidden" id="termId" />
+                
+                <div class="form-group">
+                    <label for="canonicalTerm">Canonical Term *</label>
+                    <input type="text" id="canonicalTerm" required placeholder="e.g., Apoquel">
+                    <small>The correct spelling of the medical term</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option value="medication">Medication</option>
+                        <option value="procedure">Procedure</option>
+                        <option value="diagnosis">Diagnosis</option>
+                        <option value="anatomy">Anatomy</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="variations">Variations</label>
+                    <input type="text" id="variations" placeholder="e.g., equil, equell, equel">
+                    <small>Common misspellings or phonetic variations (comma-separated)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="weight">Priority</label>
+                    <select id="weight">
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Optional description or notes"></textarea>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-secondary" onclick="closeTermModal()">Cancel</button>
+                    <button type="submit" class="btn-success">Save Term</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Variation Modal -->
+    <div id="variationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Variation to <span id="variationTermName"></span></h2>
+                <span class="close-modal" onclick="closeVariationModal()">&times;</span>
+            </div>
+            <form id="variationForm" onsubmit="saveVariation(event)">
+                <input type="hidden" id="variationTermId" />
+                
+                <div class="form-group">
+                    <label for="newVariation">New Variation *</label>
+                    <input type="text" id="newVariation" required placeholder="e.g., apoquil">
+                    <small>A common misspelling or phonetic variation</small>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-secondary" onclick="closeVariationModal()">Cancel</button>
+                    <button type="submit" class="btn-success">Add Variation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='manage_terms.js') }}"></script>
+</body>
+</html>

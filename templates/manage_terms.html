@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Terms Management - Professional Medical Transcription</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="45" fill="url(#logo-gradient)"/>
+                    <path d="M30 50 L45 65 L70 35" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                MedTranscribe Pro
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    Transcribe
+                </a>
+                <a href="/manage-terms" class="nav-link active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    Manage Terms
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">Medical Terms Management</h1>
+                <p class="page-description">Build and maintain your custom medical terminology database for accurate transcriptions</p>
+            </div>
+            <button class="btn-primary" onclick="openAddTermModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Add New Term
+            </button>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Stats Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 24px;">
+            <div class="card">
+                <div class="card-body" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Total Terms</div>
+                            <div style="font-size: 28px; font-weight: 700; color: var(--text-primary);" id="totalTerms">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Total Variations</div>
+                            <div style="font-size: 28px; font-weight: 700; color: var(--text-primary);" id="totalVariations">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Storage</div>
+                            <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);">Azure Cosmos DB</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terms Table Card -->
+        <div class="card">
+            <div class="card-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <h3>Medical Terminology Database</h3>
+            </div>
+            <div class="card-body">
+                <!-- Loading State -->
+                <div id="loadingState" style="text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                    <div class="loading-spinner" style="margin: 0 auto 24px;"></div>
+                    <p>Loading medical terms...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 24px; opacity: 0.5;">
+                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <h3 style="margin-bottom: 12px; color: var(--text-primary);">No Medical Terms Found</h3>
+                    <p style="margin-bottom: 24px;">Start building your terminology database by adding your first medical term</p>
+                    <button class="btn-primary" onclick="openAddTermModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Add First Term
+                    </button>
+                </div>
+
+                <!-- Terms Table -->
+                <div id="termsTableContainer" style="display: none; overflow-x: auto;">
+                    <table id="termsTable" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border);">
+                                <th style="padding: 16px; text-align: left; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary);">Canonical Term</th>
+                                <th style="padding: 16px; text-align: left; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary);">Category</th>
+                                <th style="padding: 16px; text-align: left; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary);">Variations</th>
+                                <th style="padding: 16px; text-align: left; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary);">Description</th>
+                                <th style="padding: 16px; text-align: left; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary); width: 140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="termsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Term Modal -->
+    <div id="termModal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--border);">
+                <h2 id="modalTitle" style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 0;">Add New Medical Term</h2>
+                <span onclick="closeTermModal()" style="font-size: 32px; cursor: pointer; color: var(--text-secondary); line-height: 1; transition: color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">&times;</span>
+            </div>
+            <form id="termForm" onsubmit="saveTerm(event)">
+                <input type="hidden" id="termId" />
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="canonicalTerm" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Canonical Term *</label>
+                    <input type="text" id="canonicalTerm" required placeholder="e.g., Apoquel" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                    <small style="display: block; margin-top: 6px; color: var(--text-secondary); font-size: 13px;">The correct spelling of the medical term</small>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="category" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Category</label>
+                    <select id="category" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                        <option value="medication">Medication</option>
+                        <option value="procedure">Procedure</option>
+                        <option value="diagnosis">Diagnosis</option>
+                        <option value="anatomy">Anatomy</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="variations" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Variations</label>
+                    <input type="text" id="variations" placeholder="e.g., equil, equell, equel" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                    <small style="display: block; margin-top: 6px; color: var(--text-secondary); font-size: 13px;">Common misspellings or phonetic variations (comma-separated)</small>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="weight" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Priority</label>
+                    <select id="weight" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <label for="description" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Description</label>
+                    <textarea id="description" placeholder="Optional description or notes" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; resize: vertical; min-height: 80px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn-secondary" onclick="closeTermModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Save Term
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Variation Modal -->
+    <div id="variationModal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--border);">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 0;">Add Variation to <span id="variationTermName" style="color: var(--primary);"></span></h2>
+                <span onclick="closeVariationModal()" style="font-size: 32px; cursor: pointer; color: var(--text-secondary); line-height: 1; transition: color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">&times;</span>
+            </div>
+            <form id="variationForm" onsubmit="saveVariation(event)">
+                <input type="hidden" id="variationTermId" />
+                
+                <div style="margin-bottom: 24px;">
+                    <label for="newVariation" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">New Variation *</label>
+                    <input type="text" id="newVariation" required placeholder="e.g., apoquil" style="width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+                    <small style="display: block; margin-top: 6px; color: var(--text-secondary); font-size: 13px;">A common misspelling or phonetic variation</small>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn-secondary" onclick="closeVariationModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Add Variation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='manage_terms.js') }}"></script>
+</body>
+</html>

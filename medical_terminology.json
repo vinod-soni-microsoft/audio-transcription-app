@@ -1,0 +1,34 @@
+{
+  "Apoquel": {
+    "variations": [
+      "equil",
+      "equell",
+      "equel",
+      "a quill",
+      "apoquil",
+      "aquil",
+      "elkwell",
+      "apocwell"
+    ],
+    "weight": "high",
+    "category": "medication"
+  },
+  "prednisone": {
+    "variations": [
+      "predisone",
+      "prednison",
+      "prednizone"
+    ],
+    "weight": "high",
+    "category": "medication"
+  },
+  "Cytopoint": {
+    "variations": [
+      "cyto point",
+      "cytopointe",
+      "sightpoint"
+    ],
+    "weight": "high",
+    "category": "medication"
+  }
+}

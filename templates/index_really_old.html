@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Audio Transcription</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8C16 8 20 10 20 14V18C20 20 18 22 16 24C14 22 12 20 12 18V14C12 10 16 8 16 8Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>MediTranscribe</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    Transcribe
+                </a>
+                <a href="/manage-terms" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l-4.2 4.2m13.2-5.2h-6m-6 0H1m18.8 5.2l-4.2-4.2m-6 0l-4.2 4.2"/>
+                    </svg>
+                    Manage Terms
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">Audio Transcription</h1>
+                <p class="page-description">Upload medical audio recordings for accurate AI-powered transcription</p>
+            </div>
+            <div class="storage-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                <span>Cloud Storage</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Domain Selection Card -->
+            <div class="card domain-card">
+                <div class="card-header">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    </svg>
+                    <h3>Transcription Domain</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-description">Select the appropriate domain to improve transcription accuracy for specialized terminology</p>
+                    <div class="domain-selector">
+                        <label class="domain-option">
+                            <input type="radio" name="domain" value="general" id="domainGeneral">
+                            <div class="domain-card-content">
+                                <div class="domain-icon">🌐</div>
+                                <div class="domain-info">
+                                    <div class="domain-title">General</div>
+                                    <div class="domain-desc">Default transcription mode</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="domain-option">
+                            <input type="radio" name="domain" value="medical" id="domainMedical" checked>
+                            <div class="domain-card-content">
+                                <div class="domain-icon">⚕️</div>
+                                <div class="domain-info">
+                                    <div class="domain-title">Medical</div>
+                                    <div class="domain-desc">Healthcare & veterinary</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="domain-option">
+                            <input type="radio" name="domain" value="legal" id="domainLegal">
+                            <div class="domain-card-content">
+                                <div class="domain-icon">⚖️</div>
+                                <div class="domain-info">
+                                    <div class="domain-title">Legal</div>
+                                    <div class="domain-desc">Legal terminology</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="domain-option">
+                            <input type="radio" name="domain" value="business" id="domainBusiness">
+                            <div class="domain-card-content">
+                                <div class="domain-icon">💼</div>
+                                <div class="domain-info">
+                                    <div class="domain-title">Business</div>
+                                    <div class="domain-desc">Corporate meetings</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="domain-option">
+                            <input type="radio" name="domain" value="technical" id="domainTechnical">
+                            <div class="domain-card-content">
+                                <div class="domain-icon">💻</div>
+                                <div class="domain-info">
+                                    <div class="domain-title">Technical</div>
+                                    <div class="domain-desc">IT & engineering</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card upload-card">
+                <div class="card-header">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <h3>Upload Audio File</h3>
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon-large">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 15V3m0 12l-4-4m4 4l4-4"/>
+                                    <path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+                                </svg>
+                            </div>
+                            <h3 class="upload-title">Drag and drop your audio file</h3>
+                            <p class="upload-subtitle">or click to browse</p>
+                            <div class="upload-formats">Supports: MP3, WAV, M4A, WEBM (Max 25MB)</div>
+                        </div>
+                        <label for="audioFile" class="btn-upload-overlay">
+                    </label>
+                    <input type="file" id="audioFile" accept="audio/*,.mp3,.mp4,.mpeg,.mpga,.m4a,.wav,.webm,.ogg,.flac" hidden>
+                    <p class="file-info">Supported formats: MP3, MP4, WAV, M4A, OGG, FLAC, WEBM (Max 500MB)<br>Large files are automatically split into chunks for transcription</p>
+                </div>
+                
+                <div class="selected-file" id="selectedFile" style="display: none;">
+                    <span class="file-name" id="fileName"></span>
+                    <button class="btn btn-remove" id="removeFile">✕</button>
+                </div>
+
+                <button class="btn btn-success" id="transcribeBtn" disabled>
+                    🎤 Transcribe Audio
+                </button>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Transcribing your audio...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="alert alert-error" id="errorAlert" style="display: none;">
+                <span id="errorMessage"></span>
+            </div>
+
+            <!-- Success Message -->
+            <div class="alert alert-success" id="successAlert" style="display: none;">
+                <span id="successMessage"></span>
+            </div>
+
+            <!-- Transcription Result -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>Transcription Result</h2>
+                <div class="transcription-box">
+                    <div class="transcription-header">
+                        <span id="resultFilename"></span>
+                        <button class="btn btn-copy" id="copyBtn" title="Copy to clipboard">
+                            📋 Copy
+                        </button>
+                    </div>
+                    <div class="transcription-text" id="transcriptionText"></div>
+                </div>
+            </section>
+
+            <!-- Previous Transcriptions -->
+            <section class="history-section">
+                <h2>Recent Transcriptions</h2>
+                <button class="btn btn-secondary" id="loadHistoryBtn">
+                    📜 Load History
+                </button>
+                <div class="transcription-list" id="transcriptionList"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Azure OpenAI | Built with Flask</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
